@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gated Attention — a 6-step learning track</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+  :root{
+    --bg:#ffffff; --panel:#fbfbfc; --ink:#1a1a1c; --muted:#6b7280;
+    --line:#e7e8ec; --accent:#1b5e20; --accent2:#b00020; --code:#f6f7f9;
+    --easy:#1b5e20; --medium:#8a6d00; --hard:#b00020;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.6;font-size:15.5px}
+  header{border-bottom:1px solid var(--line);padding:16px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header .mark{font-weight:700;font-size:17px;letter-spacing:-.01em}
+  header .sub{color:var(--muted);font-size:13px;max-width:62ch}
+  header .links{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+  header a.btn{font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:5px 11px;border-radius:7px;background:var(--panel)}
+  header a.btn:hover{border-color:#cfd2d8}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .wrap{display:flex;min-height:calc(100vh - 66px)}
+  nav{width:300px;min-width:260px;border-right:1px solid var(--line);background:var(--panel);padding:14px 10px;overflow:auto}
+  nav .rail-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 12px 10px}
+  .step-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+  .step-item:hover{background:#fff;border-color:var(--line)}
+  .step-item.active{background:#fff;border-color:#cfd2d8;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .step-num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);font-size:13px;width:22px;text-align:right}
+  .step-title{flex:1;font-size:13.5px;font-weight:600;line-height:1.35}
+  .diff{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid currentColor}
+  .diff.Easy{color:var(--easy)} .diff.Medium{color:var(--medium)} .diff.Hard{color:var(--hard)}
+  main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:6px;padding:14px 28px 0;flex-wrap:wrap}
+  .crumb{font-size:12.5px;color:var(--muted);width:100%;margin-bottom:6px}
+  .tab{font-size:13.5px;font-weight:600;color:var(--muted);padding:8px 14px;border:1px solid transparent;border-bottom:none;border-radius:9px 9px 0 0;cursor:pointer}
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--ink);background:var(--panel);border-color:var(--line)}
+  .content{flex:1;border-top:1px solid var(--line);padding:26px 32px 72px;overflow:auto;max-width:900px}
+  .content h1{font-size:25px;letter-spacing:-.01em;margin:.1em 0 .5em}
+  .content h2{font-size:18px;margin:1.5em 0 .5em;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+  .content h3{font-size:15px;margin:1.2em 0 .4em}
+  .content p,.content li{color:#23242a}
+  .content strong{color:#111}
+  .content code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.12em .38em;border-radius:5px}
+  .content pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto}
+  .content pre code{background:none;padding:0;font-size:12.8px;line-height:1.55}
+  .content table{border-collapse:collapse;margin:1em 0;font-size:13.5px}
+  .content th,.content td{border:1px solid var(--line);padding:6px 11px;text-align:left}
+  .content th{background:var(--panel)}
+  .content blockquote{margin:1em 0;padding:.4em 1em;border-left:3px solid var(--accent);background:var(--panel);color:#33343a}
+  .content a{color:var(--accent)}
+  .katex-display{overflow:auto hidden;padding:4px 0}
+  .tex-src{color:#4a4b52} .tex-src.tex-block{display:block;margin:.6em 0;padding:8px 12px;text-align:center}
+  footer{color:var(--muted);font-size:12px;padding:10px 32px;border-top:1px solid var(--line)}
+  @media (max-width:820px){.wrap{flex-direction:column}nav{width:auto;border-right:none;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="mark">Gated Attention <span class="badge">6 steps</span></div>
+    <div class="sub">Non-linearity, Sparsity, and Attention-Sink-Free — Qiu et al., NeurIPS 2025 Best Paper. A from-scratch PyTorch learning track in the TensorTonic format.</div>
+  </div>
+  <div class="links">
+    <a class="btn" href="https://arxiv.org/abs/2505.06708" target="_blank" rel="noopener">arXiv:2505.06708</a>
+    <a class="btn" href="https://github.com/arsal-nez/Gated-attention-ML-implementation" target="_blank" rel="noopener">Repository</a>
+    <a class="btn" href="https://github.com/qiuzh20/gated_attention" target="_blank" rel="noopener">Official code</a>
+  </div>
+</header>
+<div class="wrap">
+  <nav>
+    <div class="rail-title">Learning track</div>
+    <div id="rail"></div>
+  </nav>
+  <main>
+    <div class="topbar">
+      <div class="crumb" id="crumb"></div>
+      <div class="tab active" data-tab="problem">Problem</div>
+      <div class="tab" data-tab="theory">Theory</div>
+      <div class="tab" data-tab="solution">Solution</div>
+      <div class="tab" data-tab="notes">Notes</div>
+    </div>
+    <article class="content" id="content">Loading…</article>
+    <footer>Educational reimplementation · research &amp; design by the Qwen Team (Alibaba) and collaborators · rendered offline.</footer>
+  </main>
+</div>
+
+<script type="text/markdown" id="md-step1-scaled-dot-product-attention-problem">
+# Scaled Dot-Product Attention
+
+**Step 1 of 6 · Difficulty: Easy**
+
+Implement causal **scaled dot-product attention (SDPA)**. Given per-head query, key, and value
+tensors `q`, `k`, `v` each of shape `(B, H, N, d_h)`, return the attention output of shape
+`(B, H, N, d_h)` and the dtype of `q`, with the arithmetic done in that dtype. Do not modify the
+input tensors.
+
+## Equation
+
+$$
+A = \operatorname{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_h}} + M\right) V
+$$
+
+where $M$ is the causal mask: $M_{ij} = -\infty$ for $j > i$ (a key in the future of the query)
+and $0$ otherwise.
+
+Here, `q`, `k`, `v` are `(B, H, N, d_h)`: `B` is batch, `H` is num_heads, `N` is sequence
+length, `d_h` is the per-head dimension. The scores $QK^{\top}$ are `(B, H, N, N)`; softmax is
+taken over the **last axis** (the key axis).
+
+## Visualization
+
+An `N × N` grid of attention weights per head: the upper triangle (future keys) is blacked out
+by the mask, and each row sums to 1 over the remaining lower-triangular entries.
+
+## Examples
+
+**Example 1.** `q = k = [[1,0],[0,1],[1,1]]`, `v = [[1,0],[0,1],[2,2]]` (one batch, one head), causal:
+
+```
+[[[[1.0, 0.0],
+   [0.33023845067334306, 0.6697615493266569],
+   [1.2552347652268308, 1.2552347652268308]]]]
+```
+
+Explanation: token 0 can only attend to itself, so its output equals `v[0] = [1, 0]`. Token 2
+attends to all three positions and mixes their values, pulling toward `v[2] = [2, 2]`.
+
+**Example 2 (the probabilities behind it).** With the same `q, k`, the row-normalized weights are
+`[[1,0,0], [0.3302, 0.6698, 0], [0.2483, 0.2483, 0.5035]]` — every row sums to 1 and the upper
+triangle is exactly 0.
+
+## Hints
+
+- **Hint 1.** Compute raw scores with a batched matmul: `q @ k.transpose(-2, -1)`, then divide by
+  `sqrt(d_h)`.
+- **Hint 2.** Build a boolean mask that is `True` strictly above the diagonal
+  (`torch.triu(..., diagonal=1)`) and `masked_fill` those positions with `float("-inf")` before
+  the softmax.
+- **Hint 3.** Softmax over `dim=-1`, then multiply the probabilities by `v`.
+
+## Requirements
+
+- Use PyTorch.
+- Return a PyTorch tensor with shape `(B, H, N, d_h)` that keeps the dtype of `q`, with the
+  arithmetic done in that dtype.
+- Apply the causal mask so no position attends to a future key.
+- Do not modify the input tensors.
+
+## Constraints
+
+- `q`, `k`, `v` are tensors with shape `(B, H, N, d_h)` and dtype float32 or float64.
+- Public cases and custom Run inputs are float64.
+
+</script>
+<script type="text/markdown" id="md-step1-scaled-dot-product-attention-theory">
+# Theory — Scaled Dot-Product Attention
+
+Scaled dot-product attention is the core mixing operation of a Transformer. Each token builds a
+**query**, compares it against every token's **key** to get a similarity score, turns those
+scores into a probability distribution with softmax, and reads out a weighted average of the
+**values**. The "scaled" part — dividing by $\sqrt{d_h}$ — is what keeps that softmax well-behaved.
+This is the baseline that Gated Attention (Qiu et al., 2025) modifies downstream.
+
+## What It Is
+
+Attention answers one question for every token: *"given what I am looking for (my query), how much
+should I listen to each other token, and what do I take from them?"* It is content-based routing.
+Nothing is learned inside SDPA itself — the learnable parameters live in the projections that
+produce `q`, `k`, `v` (Step 4). SDPA is the fixed arithmetic in the middle.
+
+## Key Equations
+
+Let `q, k, v` be `(B, H, N, d_h)`.
+
+1. **Scores.** $S = \dfrac{QK^{\top}}{\sqrt{d_h}}$, shape `(B, H, N, N)`. Entry $S_{ij}$ is how much
+   query $i$ matches key $j$.
+2. **Mask.** $S \leftarrow S + M$ with $M_{ij} = -\infty$ for $j>i$. After softmax those entries
+   become exactly 0.
+3. **Weights.** $A = \operatorname{softmax}(S)$ over the key axis (`dim=-1`); each row sums to 1.
+4. **Output.** $O = A V$, shape `(B, H, N, d_h)`.
+
+## Why Scale by $\sqrt{d_h}$
+
+If the entries of $q$ and $k$ are roughly independent with unit variance, then each dot product
+$q_i \cdot k_j = \sum_{m=1}^{d_h} q_{im} k_{jm}$ is a sum of $d_h$ unit-variance terms, so its
+variance is about $d_h$ and its standard deviation about $\sqrt{d_h}$. Large logits push softmax
+into a near one-hot, saturated regime where gradients vanish. Dividing by $\sqrt{d_h}$ rescales the
+logits back to unit variance, so softmax stays in its sensitive, trainable range. Scaling by
+$d_h$ (not its square root) would *over*-shrink the logits and wash out real differences.
+
+## The Causal Mask
+
+A decoder language model predicts token $t+1$ from tokens $1\dots t$. If position $t$ could attend
+to position $t+5$, the model would peek at the answer during training and collapse to a trivial
+copy. The mask zeroes every "future" weight so position $i$ mixes only positions $\le i$. Because
+we add $-\infty$ *before* softmax, the forbidden weights are exactly 0 and contribute nothing to
+either the output or the normalizer.
+
+## Permutation Structure and the Linear V→O Map
+
+Two properties matter later. First, attention is **permutation-equivariant** in the token axis up
+to the mask and positional information — it has no built-in notion of order, which is why models add
+positional embeddings. Second, and crucially for Gated Attention: **the map from values to output
+is linear.** $O = A V$ is a (data-dependent but, for fixed $A$, linear) combination of value
+vectors, and the subsequent output projection $W_o$ is linear too. Stacking linear maps keeps the
+value→output path low-rank and linear. Step 3 inserts a non-linearity exactly here.
+
+## Paper Context
+
+The authors describe the standard value→output path as a "low-rank" linear map and insert a gate to
+make it expressive — motivating everything in Steps 2–3.
+
+## Numerical Example
+
+Take one head, $d_h = 2$, `q = k = [[1,0],[0,1],[1,1]]`. Raw scores $QK^{\top}$:
+
+```
+[[1, 0, 1],
+ [0, 1, 1],
+ [1, 1, 2]]
+```
+
+Divide by $\sqrt{2} \approx 1.4142$, mask the strict upper triangle to $-\infty$, softmax each row:
+
+```
+row 0: [1, 0, 0]                                 (only key 0 is visible)
+row 1: [0.3302, 0.6698, 0]
+row 2: [0.2483, 0.2483, 0.5035]
+```
+
+With `v = [[1,0],[0,1],[2,2]]`, the output rows are `v[0]`, `0.3302·v[0]+0.6698·v[1]`, and the full
+mix — giving `[[1,0],[0.3302,0.6698],[1.2552,1.2552]]`, matching Step 1 Example 1.
+
+## Pitfalls
+
+- **Forgetting the mask.** Without it a decoder sees the future and training loss looks great while
+  generation is garbage. The mask must be applied *before* softmax.
+- **Scaling by `d_h` instead of `sqrt(d_h)`.** A common typo; it under-scales the logits and hurts
+  learning. Always `/ math.sqrt(d_h)`.
+- **Softmax over the wrong axis.** It must be the **key** axis (`dim=-1`) so each query's weights
+  sum to 1. Softmax over the query axis is a silent, wrong bug.
+- **Dtype drift.** Do the arithmetic in the input dtype; don't silently upcast to float32 when the
+  input is float64, or your outputs won't match a float64 reference.
+
+</script>
+<script type="text/markdown" id="md-step1-scaled-dot-product-attention-solution">
+# Solution — Scaled Dot-Product Attention
+
+```python
+import math
+import torch
+
+
+def scaled_dot_product_attention(q, k, v, causal=True):
+    """Causal scaled dot-product attention.
+    q, k, v : (B, H, N, d_h). Returns (B, H, N, d_h) in the dtype of q.
+    A = softmax(Q Kᵀ / sqrt(d_h) + mask) V."""
+    d_h = q.shape[-1]
+    scores = (q @ k.transpose(-2, -1)) / math.sqrt(d_h)
+    if causal:
+        n = scores.shape[-1]
+        mask = torch.triu(torch.ones(n, n, dtype=torch.bool, device=q.device), diagonal=1)
+        scores = scores.masked_fill(mask, float("-inf"))
+    probs = torch.softmax(scores, dim=-1)
+    return probs @ v
+```
+
+### Line by line
+
+- `d_h = q.shape[-1]` — the per-head dimension, the thing we scale by. Reading it from the tensor
+  keeps the function shape-agnostic.
+- `scores = (q @ k.transpose(-2, -1)) / math.sqrt(d_h)` — `@` is a batched matmul over the last two
+  dims, so this computes an `(B, H, N, N)` score matrix for every batch and head at once.
+  `k.transpose(-2, -1)` turns `(B,H,N,d_h)` into `(B,H,d_h,N)` so the contraction is over `d_h`.
+  Dividing by `math.sqrt(d_h)` is the "scaled" step that keeps the logits unit-variance.
+- `mask = torch.triu(torch.ones(n, n, dtype=torch.bool), diagonal=1)` — a boolean matrix that is
+  `True` **strictly above** the diagonal (`diagonal=1` excludes the diagonal itself). Those are the
+  future positions. It is built on `q.device` so it works on CPU or GPU.
+- `scores.masked_fill(mask, float("-inf"))` — set every future score to $-\infty$ so softmax maps
+  it to exactly 0. This returns a new tensor; the inputs are never mutated.
+- `torch.softmax(scores, dim=-1)` — normalize over the **key** axis; each query row becomes a
+  probability distribution.
+- `probs @ v` — weighted sum of the value vectors, shape `(B, H, N, d_h)`. Matmul preserves the
+  dtype of its inputs, so the result keeps `q`'s dtype.
+
+No tensor passed in is modified: `transpose` returns a view that is only read, and `masked_fill`
+(without the trailing underscore) and `softmax` both allocate new tensors.
+
+</script>
+<script type="text/markdown" id="md-step1-scaled-dot-product-attention-notes">
+# Notes — Scaled Dot-Product Attention
+
+**Takeaway.** Attention is content-based routing: score every query against every key, softmax over
+keys, read out a weighted average of values. Scale by $\sqrt{d_h}$ and mask the future.
+
+**Equation.**
+$$A = \operatorname{softmax}\!\left(\tfrac{QK^{\top}}{\sqrt{d_h}} + M\right) V$$
+
+**Shapes.**
+- `q, k, v`: `(B, H, N, d_h)` → output `(B, H, N, d_h)`.
+- scores / weights: `(B, H, N, N)`, softmax over `dim=-1` (keys).
+- mask $M$: $-\infty$ strictly above the diagonal, else $0$.
+
+**Top 3 pitfalls.**
+1. Forgetting the causal mask (or applying it after softmax).
+2. Dividing by `d_h` instead of `math.sqrt(d_h)`.
+3. Softmax over the query axis instead of the key axis (`dim=-1`).
+
+**Why it matters next.** The value→output path here is **linear and low-rank** — exactly what the
+gate in Step 3 breaks by inserting a non-linearity between $V$ and $W_o$.
+
+</script>
+<script type="text/markdown" id="md-step2-sigmoid-gate-problem">
+# The Sigmoid Gate
+
+**Step 2 of 6 · Difficulty: Easy**
+
+Implement the **sigmoid gate**. Given an input `x` of shape `(B, N, D)` and a gate projection
+matrix `W_g` of shape `(D, D)` (no bias), return the gate scores `g = sigmoid(x @ W_g)` with shape
+`(B, N, D)` and the dtype of `x`, with the arithmetic done in that dtype. Do not modify the input
+tensors.
+
+## Equation
+
+$$
+g = \sigma(x W_g), \qquad \sigma(z) = \frac{1}{1 + e^{-z}} \in (0, 1)
+$$
+
+Here, `x` is `(B, N, D)` — `B` batch, `N` sequence length, `D` model dimension — and `W_g` is the
+`(D, D)` gate projection. Every entry of `g` lies strictly in the open interval $(0, 1)$.
+
+## Visualization
+
+A per-coordinate "valve" diagram: each of the `D` output coordinates gets its own value in `(0,1)`,
+drawn from the current token — near 0 means *closed* (suppress), near 1 means *open* (pass through).
+
+## Examples
+
+**Example 1.** `x = [[1,-1],[0,2]]`, `W_g = I` (identity), so `x @ W_g = x`:
+
+```
+[[[0.7310585786300049, 0.2689414213699951],
+  [0.5, 0.8807970779778823]]]
+```
+
+Explanation: $\sigma(1)=0.7311$, $\sigma(-1)=0.2689$, $\sigma(0)=0.5$, $\sigma(2)=0.8808$. With the
+identity matrix the gate is just the elementwise sigmoid of `x`.
+
+**Example 2.** A coordinate with a large positive pre-activation opens (→ 1); a large negative one
+closes (→ 0); zero sits exactly at `0.5`. The gate is smooth and monotonic everywhere.
+
+## Hints
+
+- **Hint 1.** The projection is a plain matmul on the last axis: `x @ W_g`, shape `(B, N, D)`.
+- **Hint 2.** Apply `torch.sigmoid` elementwise to the result. No bias term.
+- **Hint 3.** Do **not** use softmax — softmax couples the `D` coordinates and forces them to sum to
+  1. The gate must treat each coordinate independently.
+
+## Requirements
+
+- Use PyTorch.
+- Return a PyTorch tensor with shape `(B, N, D)` that keeps the dtype of `x`, with the arithmetic
+  done in that dtype.
+- Use `sigmoid`, applied elementwise; no bias.
+- Do not modify the input tensors.
+
+## Constraints
+
+- `x` is a tensor with shape `(B, N, D)` and dtype float32 or float64; `W_g` is `(D, D)`.
+- Public cases and custom Run inputs are float64.
+
+</script>
+<script type="text/markdown" id="md-step2-sigmoid-gate-theory">
+# Theory — The Sigmoid Gate
+
+A **gate** is a learned, input-dependent multiplier in $(0, 1)$ that decides, per coordinate, how
+much signal to let through. In Gated Attention (Qiu et al., 2025) the gate is computed from the
+current token's representation and is applied to the attention output; this step builds the gate
+itself in isolation.
+
+## What It Is
+
+Think of a row of valves, one per output coordinate. Each valve's opening is set by the current
+token: $g = \sigma(x W_g)$. A value near 1 passes the coordinate through almost unchanged; a value
+near 0 shuts it off. Because $\sigma$ is smooth and monotonic, the network can learn any opening
+and move it continuously during training — there are no hard, non-differentiable switches.
+
+## Key Equations
+
+For one token vector $x \in \mathbb{R}^D$:
+
+1. **Pre-activation.** $z = x W_g \in \mathbb{R}^D$ (a linear projection, no bias).
+2. **Gate.** $g = \sigma(z)$, elementwise, $g \in (0,1)^D$.
+
+Batched, with `x : (B, N, D)` and `W_g : (D, D)`, the result `g` is `(B, N, D)` — one independent
+gate value for every coordinate of every token.
+
+## Why Sigmoid
+
+Three properties make sigmoid the right valve:
+
+- **Bounded in $(0,1)$.** It is a genuine "fraction of signal to keep", so it can attenuate but
+  never blow up a coordinate (a multiplier $>1$ could destabilize training).
+- **Smooth and differentiable.** $\sigma'(z) = \sigma(z)(1-\sigma(z))$ is defined everywhere, so the
+  gate trains with ordinary backprop.
+- **Monotonic with a clean zero point.** $\sigma(0) = 0.5$, large positive $z \to 1$ (open), large
+  negative $z \to 0$ (closed). The model steers a coordinate open or closed just by moving its
+  pre-activation.
+
+## Query-Dependence vs a Static Scale
+
+The key word is **input-dependent**. $g$ is recomputed from $x$ for every token, so the same model
+can open a coordinate for one token and close it for the next. Contrast this with a static learned
+scale — a fixed parameter vector $s$ multiplied in as $x \cdot s$. A static scale can only learn one
+global opening per coordinate; it cannot react to content. Query-dependence is what later lets a
+token *choose* to suppress its attention output (Step 3) instead of being forced to route attention
+somewhere — the mechanism behind attention-sink removal.
+
+## Why Not Softmax
+
+Softmax over the `D` coordinates would force $\sum_d g_d = 1$, coupling the coordinates: opening one
+necessarily closes others, and no coordinate can exceed 1. That is a competition, not a set of
+independent valves. The gate needs each coordinate free to open or close on its own, so it uses an
+elementwise sigmoid.
+
+## Paper Context
+
+The paper frames this as an input-dependent, sparse gate — the gate scores end up sparse and
+selective, which is what drives the sparsity and sink-free results later.
+
+## Numerical Example
+
+`x = [[1,-1],[0,2]]`, `W_g = I`, so $z = x$. Apply sigmoid elementwise:
+
+```
+σ(1)  = 0.7310585786300049
+σ(-1) = 0.2689414213699951
+σ(0)  = 0.5
+σ(2)  = 0.8807970779778823
+```
+
+giving `[[0.7311, 0.2689], [0.5, 0.8808]]`, matching Step 2 Example 1. Note $\sigma(1)+\sigma(-1)=1$
+— a reflection symmetry of sigmoid, not a normalization constraint.
+
+## Pitfalls
+
+- **Using softmax instead of sigmoid.** This couples the coordinates and caps the whole vector's
+  mass at 1. The gate must be an independent per-coordinate sigmoid.
+- **Adding a bias when the spec says none.** $W_g$ has no bias here; an extra bias shifts every gate
+  and will not match the reference.
+- **Wrong matmul orientation.** It is `x @ W_g` (contract `x`'s last dim with `W_g`'s first), giving
+  `(B, N, D)`. Transposing `W_g` silently changes the gate.
+
+</script>
+<script type="text/markdown" id="md-step2-sigmoid-gate-solution">
+# Solution — The Sigmoid Gate
+
+```python
+import torch
+
+
+def gate_scores(x, W_g):
+    """x:(B,N,D), W_g:(D,D) -> g:(B,N,D) in (0,1). g = sigmoid(x @ W_g)."""
+    return torch.sigmoid(x @ W_g)
+```
+
+### Line by line
+
+- `x @ W_g` — a batched matmul contracting `x`'s last dimension (`D`) with `W_g`'s first dimension.
+  For `x` of shape `(B, N, D)` and `W_g` of shape `(D, D)`, the result is `(B, N, D)`: one
+  pre-activation per coordinate per token. There is deliberately no bias.
+- `torch.sigmoid(...)` — the elementwise logistic $\sigma(z) = 1/(1+e^{-z})$, mapping every entry
+  into the open interval $(0, 1)$ independently. No coupling across coordinates, no normalization.
+- The result is returned directly. Matmul and `sigmoid` both allocate new tensors and read their
+  inputs only, so `x` and `W_g` are never modified, and the output keeps `x`'s dtype.
+
+This one line is the entire gate. Its power is not in its arithmetic but in *where* it is applied
+(Step 3) and that `W_g` is learned, making the opening depend on the token.
+
+</script>
+<script type="text/markdown" id="md-step2-sigmoid-gate-notes">
+# Notes — The Sigmoid Gate
+
+**Takeaway.** A gate is a learned, **input-dependent** multiplier in $(0,1)$ — one independent
+"valve" per coordinate, computed from the current token.
+
+**Equation.**
+$$g = \sigma(x W_g), \quad \sigma(z) = \tfrac{1}{1+e^{-z}} \in (0,1)$$
+
+**Shapes.**
+- `x`: `(B, N, D)`, `W_g`: `(D, D)` → `g`: `(B, N, D)`.
+- Elementwise sigmoid; no bias; no normalization across `D`.
+
+**Why sigmoid.** Bounded in $(0,1)$ (attenuate, never amplify), smooth/differentiable, monotonic
+with $\sigma(0)=0.5$.
+
+**Top 3 pitfalls.**
+1. Using softmax instead of sigmoid (couples coordinates, caps mass at 1).
+2. Adding a bias the spec forbids.
+3. Wrong matmul orientation (`x @ W_g`, not `W_g @ x` or a transpose).
+
+**Why it matters next.** Because $g$ depends on $x$, a token can *choose* to close the gate — the
+Step 3 ingredient that removes the attention sink.
+
+</script>
+<script type="text/markdown" id="md-step3-head-specific-gate-problem">
+# Head-Specific Gate on the SDPA Output (G1)
+
+**Step 3 of 6 · Difficulty: Medium**
+
+Implement the **G1 gate**: apply a head-specific, elementwise sigmoid gate to the merged attention
+output. Given the merged SDPA output `attn_out` of shape `(B, N, D)`, the attention input `x` of
+shape `(B, N, D)`, and the gate projection `W_g` of shape `(D, D)`, return
+`attn_out * sigmoid(x @ W_g)` with shape `(B, N, D)` and the dtype of `attn_out`, with the
+arithmetic done in that dtype. Do not modify the input tensors.
+
+## Equation
+
+$$
+Y' = Y \odot \sigma(x W_g)
+$$
+
+where $Y$ is `attn_out` (the SDPA output with all heads concatenated), $\odot$ is the elementwise
+(Hadamard) product, and $\sigma(x W_g)$ is the Step 2 gate. This is **position G1** — the gate sits
+*after* SDPA and *before* the output projection $W_o$.
+
+Here `attn_out`, `x` are `(B, N, D)` and `W_g` is `(D, D)`. Because $W_g$ maps $D \to D$ and each
+head owns a contiguous block of those `D` columns, one shared linear layer produces an independent
+gate per head — **head-specific for free**.
+
+## Visualization
+
+The `D`-wide attention output row for a token, drawn as `H` contiguous head-blocks, each block
+multiplied coordinate-by-coordinate by its slice of the gate vector — some coordinates dimmed toward
+0, others passed through near 1.
+
+## Examples
+
+**Example 1.** `attn_out = [[2,4],[-1,1]]`, `x = [[0,0],[1,-1]]`, `W_g = I`:
+
+```
+[[[1.0, 2.0],
+  [-0.7310585786300049, 0.2689414213699951]]]
+```
+
+Explanation: token 0 has `x = [0,0]`, so the gate is `σ(0) = 0.5` on both coordinates →
+`[2·0.5, 4·0.5] = [1, 2]`. Token 1 has `x = [1,-1]` → gate `[σ(1), σ(-1)] = [0.7311, 0.2689]` →
+`[-1·0.7311, 1·0.2689] = [-0.7311, 0.2689]`.
+
+**Example 2.** If `x` makes the gate ≈ 1 everywhere (large positive pre-activations), `Y' ≈ Y` and
+the gate is a no-op; if the gate ≈ 0, the token's attention contribution is suppressed before it
+ever reaches $W_o$.
+
+## Hints
+
+- **Hint 1.** Reuse Step 2: compute `g = sigmoid(x @ W_g)`, shape `(B, N, D)`.
+- **Hint 2.** Multiply elementwise: `attn_out * g`. Broadcasting is *not* needed — both are
+  `(B, N, D)`; if you find yourself unsqueezing, something is off.
+- **Hint 3.** Do not touch the output projection here. The gate is applied to `Y`, **before** `W_o`.
+  Gating *after* `W_o` would be a different design (G5).
+
+## Requirements
+
+- Use PyTorch.
+- Return a PyTorch tensor with shape `(B, N, D)` that keeps the dtype of `attn_out`, with the
+  arithmetic done in that dtype.
+- Apply the gate elementwise to the merged (all-heads) attention output.
+- Do not modify the input tensors.
+
+## Constraints
+
+- `attn_out`, `x` are tensors with shape `(B, N, D)` and dtype float32 or float64; `W_g` is `(D, D)`.
+- Public cases and custom Run inputs are float64.
+
+</script>
+<script type="text/markdown" id="md-step3-head-specific-gate-theory">
+# Theory — Head-Specific Gate on the SDPA Output (G1)
+
+This is the heart of Gated Attention (Qiu et al., 2025). Take the sigmoid gate from Step 2 and
+multiply it, elementwise, into the attention output **after SDPA but before the output projection**.
+That one placement — called **G1** — is what the paper found beats every other gating choice.
+
+## What It Is
+
+Standard attention does $O = W_o \cdot \operatorname{SDPA}(Q,K,V)$. Gated Attention inserts a valve
+in between:
+
+$$
+Y = \operatorname{SDPA}(Q,K,V)\ \text{(heads merged)}, \qquad
+Y' = Y \odot \sigma(x W_g), \qquad
+\text{out} = Y' W_o .
+$$
+
+The gate is computed from $x$ (the current token's input to the attention layer) and reshaped by
+nothing — it is just an elementwise multiply against the `D`-wide attention output.
+
+## The Gating Design Space — and Why G1 Wins
+
+The paper swept *where* to put the gate:
+
+| Position | Where the gate multiplies |
+|----------|---------------------------|
+| G4 | after Q |
+| G3 | after K |
+| G2 | after V |
+| **G1** | **after the SDPA output** (winner) |
+| G5 | after the output projection $W_o$ |
+
+G2–G4 gate the *inputs* to the softmax routing; their effect is largely absorbed by the
+projections and the softmax that follow, so they add little. G5 gates *after* $W_o$, so it cannot
+change the rank structure of the value→output map — it only rescales an already-formed output. **G1
+is the unique position that sits on the value→output path, between the (linear) value mixture and
+the (linear) output projection.** That location is what gives it both of its powers below.
+
+## Head-Specific, For Free
+
+$W_g$ is a single $D \times D$ matrix, yet the gate is **head-specific**. Here is why. The merged
+attention output $Y$ lays the `H` heads out as contiguous blocks of columns: head $h$ owns
+coordinates $[h\cdot d_h,\ (h{+}1)\cdot d_h)$. The gate vector $g = \sigma(x W_g)$ is also `D`-wide
+and multiplies $Y$ coordinate-by-coordinate, so the slice of $g$ that lands on head $h$'s block is
+*that head's own gate*. One shared linear layer therefore produces `H` independent per-head gates —
+no per-head parameters or loops required.
+
+## Elementwise vs Headwise
+
+- **Elementwise (the default/best):** each of the `D` coordinates gets its own gate value. Maximum
+  selectivity — the gate can dim some channels of a head while passing others.
+- **Headwise:** one scalar per head (shape effectively `H`), broadcast across that head's `d_h`
+  coordinates. Simpler and cheaper, and it already removes much of the sink, but it is less
+  selective. The paper reports elementwise increases sparsity/selectivity further.
+
+Both are "head-specific"; they differ only in granularity *within* a head.
+
+## Non-Linearity in the V→O Map
+
+Recall from Step 1 that $Y = AV$ is linear in $V$, and $W_o$ is linear, so standard attention's
+value→output path is a composition of linear maps — effectively a single low-rank linear
+transformation. Inserting $Y' = Y \odot \sigma(x W_g)$ puts an **input-dependent non-linearity**
+right in the middle of that path. The multiply is not a fixed reweighting; the factor
+$\sigma(x W_g)$ changes with the token, so $\text{out} = (Y \odot g)\,W_o$ is no longer a linear
+function of the attention output. This raises the expressiveness of a part of the network that was
+previously a rank-limited linear map, at the cost of one extra $D\times D$ projection.
+
+## Query-Dependent Sparsity and the Attention Sink
+
+The gate scores turn out **sparse and query-dependent**: for most tokens many coordinates sit near
+0. That changes the economics of attention. In a standard causal model a token that has "nothing to
+attend to" still must produce a softmax distribution that sums to 1, so it dumps its mass onto a
+convenient no-op position — almost always **token 0** — creating the *attention sink* and the
+*massive activations* that come with it. With G1, a token can instead **close the gate** and
+suppress its own attention output directly, so it no longer needs to park attention on token 0. The
+sink shrinks, the massive activations fall, and long-context extrapolation improves — the same
+mechanism Step 5 measures.
+
+## Paper Context
+
+The paper's headline is that a gate "after SDPA" removes the sink while adding non-linearity and
+sparsity — exactly G1.
+
+## Numerical Example
+
+`attn_out = [[2,4],[-1,1]]`, `x = [[0,0],[1,-1]]`, `W_g = I`:
+
+- Token 0: gate $= \sigma([0,0]) = [0.5, 0.5]$, so $Y' = [2\cdot0.5,\ 4\cdot0.5] = [1, 2]$.
+- Token 1: gate $= \sigma([1,-1]) = [0.7311, 0.2689]$, so
+  $Y' = [-1\cdot0.7311,\ 1\cdot0.2689] = [-0.7311, 0.2689]$.
+
+Result `[[1, 2], [-0.7311, 0.2689]]`, matching Step 3 Example 1. Token 0, with a neutral input,
+passes through at half strength; token 1 dims its first coordinate and strongly suppresses the
+second.
+
+## Pitfalls
+
+- **Broadcasting mistakes.** `attn_out` and `g` are both `(B, N, D)`; multiply them directly. If you
+  reshape or unsqueeze to "broadcast across heads", you have misunderstood — head-specificity is
+  already baked into the contiguous column layout.
+- **Gating after `W_o` (that is G5).** Applying the gate to the projected output cannot add
+  non-linearity to the value→output map; it only rescales the result. G1 gates *before* `W_o`.
+- **Confusing headwise and elementwise.** Headwise is one scalar per head; elementwise is one value
+  per coordinate. This step (and the paper's default) is **elementwise**.
+
+</script>
+<script type="text/markdown" id="md-step3-head-specific-gate-solution">
+# Solution — Head-Specific Gate on the SDPA Output (G1)
+
+```python
+import torch
+
+
+def gate_scores(x, W_g):
+    """x:(B,N,D), W_g:(D,D) -> g:(B,N,D) in (0,1). g = sigmoid(x @ W_g)."""
+    return torch.sigmoid(x @ W_g)
+
+
+def apply_head_specific_gate(attn_out, x, W_g):
+    """attn_out:(B,N,D) merged SDPA output; x:(B,N,D); W_g:(D,D).
+    Returns attn_out * sigmoid(x @ W_g), elementwise and head-specific."""
+    return attn_out * gate_scores(x, W_g)
+```
+
+### Line by line
+
+- `gate_scores(x, W_g)` — the Step 2 gate, reused verbatim. It returns a `(B, N, D)` tensor in
+  $(0,1)$ computed from the current token's input `x`, not from `attn_out`. Computing the gate from
+  `x` is what makes it **query-dependent**.
+- `attn_out * gate_scores(x, W_g)` — a plain elementwise multiply of two `(B, N, D)` tensors. No
+  broadcasting, no reshaping: the gate lines up coordinate-for-coordinate with the merged attention
+  output, and because each head occupies a contiguous block of those coordinates, the multiply is
+  automatically **head-specific and elementwise**.
+- The gate is applied to `attn_out` (position **G1** — before any output projection). In the full
+  block (Step 4) `W_o` is applied *after* this function returns.
+- Inputs are read-only: `gate_scores` allocates a new tensor and `*` allocates the product, so
+  `attn_out`, `x`, and `W_g` are never modified, and the result keeps `attn_out`'s dtype.
+
+The whole paper's architectural change is this one multiply. Everything else — stability, longer
+context, no attention sink — follows from *where* it sits and that `W_g` is learned.
+
+</script>
+<script type="text/markdown" id="md-step3-head-specific-gate-notes">
+# Notes — Head-Specific Gate on the SDPA Output (G1)
+
+**Takeaway.** Multiply the merged SDPA output by a query-dependent sigmoid gate **before** $W_o$
+(position **G1**). This is the entire architectural change of the paper.
+
+**Equation.**
+$$Y' = Y \odot \sigma(x W_g), \qquad \text{out} = Y' W_o$$
+
+**Shapes.**
+- `attn_out`, `x`: `(B, N, D)`; `W_g`: `(D, D)` → `Y'`: `(B, N, D)`.
+- Elementwise multiply; both operands are `(B, N, D)` (no broadcasting).
+
+**Why it works (two reasons).**
+1. **Non-linearity** — the gate sits on the otherwise-linear, low-rank value→output path and makes
+   it input-dependent and non-linear.
+2. **Query-dependent sparsity** — a token can *close the gate* instead of parking attention on
+   token 0, which removes the **attention sink** and the massive activations.
+
+**Head-specific for free.** One `D×D` `W_g`; each head owns a contiguous `d_h`-wide column block, so
+its slice of the gate is its own gate. Elementwise = per coordinate; headwise = one scalar per head.
+
+**G1 vs the rest.** G2–G4 gate softmax inputs (little effect); G5 gates after $W_o$ (only rescales,
+no added rank). G1 is the unique spot on the value→output path.
+
+**Top 3 pitfalls.**
+1. Broadcasting/reshaping instead of a direct `(B,N,D) * (B,N,D)` multiply.
+2. Gating after `W_o` (that is G5, not G1).
+3. Confusing headwise (scalar per head) with elementwise (per coordinate).
+
+</script>
+<script type="text/markdown" id="md-step4-gated-attention-block-problem">
+# Gated Attention Block
+
+**Step 4 of 6 · Difficulty: Medium**
+
+Implement one full **multi-head gated self-attention sub-layer**. From the input `x` of shape
+`(B, N, D)`: project to Q, K, V; split into `H` heads; run causal SDPA per head; merge the heads
+back to `(B, N, D)`; apply the G1 head-specific elementwise gate; then apply the output projection.
+Setting `use_gate=False` must reproduce the exact baseline (no gate). Return a tensor of shape
+`(B, N, D)` and the dtype of `x`, with the arithmetic done in that dtype. Do not modify the input
+tensors.
+
+## Equation
+
+$$
+Y = \operatorname{merge}\big(\operatorname{SDPA}(Q, K, V)\big), \qquad
+\text{out} = \big(Y \odot \sigma(x W_g)\big) W_o
+$$
+
+with $Q = x W_q,\ K = x W_k,\ V = x W_v$ (each split into `H` heads of size $d_h = D/H$). With
+`use_gate=False`, drop the gate: $\text{out} = Y W_o$.
+
+Here `x` is `(B, N, D)`; `W_q, W_k, W_v, W_o, W_g` are `(D, D)`; `H` is num_heads and `d_h = D/H`.
+
+## Visualization
+
+A pipeline diagram: `x → {Q,K,V} → split H heads → causal SDPA per head → concat → ⊙ gate(x) →
+W_o → out`. The gate branch tees off from `x` directly and rejoins just before `W_o`.
+
+## Examples
+
+**Example 1 (functional form, gate neutralized).** `x = [[1,0,-1,2],[0,1,1,0]]`, all of
+`W_q=W_k=W_v=W_o = I₄`, `W_g = 0` (so the gate is `σ(0)=0.5` everywhere), `H = 2`:
+
+```
+[[[0.5, 0.0, -0.5, 1.0],
+  [0.16511922533667153, 0.33488077466332844, 0.3044296825069569, 0.19557031749304313]]]
+```
+
+Explanation: token 0 attends only to itself, so its merged output is `x[0] = [1,0,-1,2]`; the gate
+halves it → `[0.5, 0, -0.5, 1]`. Token 1 mixes tokens 0 and 1 per head, then is halved by the gate.
+
+**Example 2 (toggle).** The same module with `use_gate=False` skips the `⊙ σ(xW_g)` factor entirely
+and returns `Y W_o` — the plain multi-head attention baseline. This single switch is the only
+difference between the two arms of every experiment.
+
+## Hints
+
+- **Hint 1.** Split heads by reshaping `(B, N, D) → (B, N, H, d_h)` then transposing to
+  `(B, H, N, d_h)`; merge by the exact inverse (`transpose` then `.contiguous().view(B, N, D)`).
+- **Hint 2.** Reuse Steps 1 and 3: causal SDPA per head, then `apply_head_specific_gate` on the
+  merged `(B, N, D)` output — gate *before* `W_o`.
+- **Hint 3.** Make the gate genuinely optional: when `use_gate=False`, build no `g_proj` and never
+  multiply by a gate, so the baseline is bit-for-bit plain attention.
+
+## Requirements
+
+- Use PyTorch.
+- Return a PyTorch tensor with shape `(B, N, D)` that keeps the dtype of `x`, with the arithmetic
+  done in that dtype.
+- Split/merge heads correctly and apply the gate (position G1) before the output projection.
+- `use_gate=False` must reproduce the exact ungated baseline.
+- Do not modify the input tensors.
+
+## Constraints
+
+- `x` is a tensor with shape `(B, N, D)` and dtype float32 or float64; all projections are `(D, D)`;
+  `D` is divisible by `H`.
+- Public cases and custom Run inputs are float64.
+
+</script>
+<script type="text/markdown" id="md-step4-gated-attention-block-theory">
+# Theory — Gated Attention Block
+
+This step assembles Steps 1–3 into a real sub-layer: the multi-head gated self-attention that drops
+into a Transformer block. The gate (Step 3) is wired in at position G1, and a single `use_gate`
+switch makes the module collapse to the exact baseline — the clean ablation the whole study rests
+on.
+
+## What It Is
+
+A self-attention sub-layer turns a sequence `x : (B, N, D)` into a same-shaped sequence by:
+projecting `x` into queries, keys, and values; routing information between tokens with causal SDPA,
+independently in `H` heads; recombining the heads; optionally gating; and projecting back to `D`
+with `W_o`. "Self" because Q, K, V all come from the same `x`; "multi-head" because the `D`
+dimensions are split into `H` parallel attention computations.
+
+## Key Equations and Shapes
+
+With `x : (B, N, D)`, `H` heads, `d_h = D/H`:
+
+1. **Project.** $Q = xW_q,\ K = xW_k,\ V = xW_v$, each `(B, N, D)`.
+2. **Split heads.** reshape to `(B, N, H, d_h)`, transpose to `(B, H, N, d_h)`.
+3. **Attend.** $A_h = \operatorname{SDPA}(Q_h, K_h, V_h)$ per head → `(B, H, N, d_h)`.
+4. **Merge.** transpose back and `view` to `(B, N, D)` — call it $Y$.
+5. **Gate (G1).** $Y' = Y \odot \sigma(x W_g)$ (skipped if `use_gate=False`).
+6. **Project out.** $\text{out} = Y' W_o$, shape `(B, N, D)`.
+
+## Head Splitting and Merging
+
+Splitting is bookkeeping, not computation: `(B, N, D) → (B, N, H, d_h) → (B, H, N, d_h)` places the
+head axis next to the batch so SDPA treats each head as an independent problem. Merging is the exact
+inverse: `(B, H, N, d_h) → (B, N, H, d_h) → (B, N, D)`. The `.contiguous()` before the final `view`
+matters — `transpose` returns a non-contiguous view, and `view` needs contiguous memory. The round
+trip must be an exact inverse, or heads get scrambled and the merged layout (which the gate relies
+on, Step 3) is wrong.
+
+## Why `use_gate=False` Must Reproduce the Exact Baseline
+
+Every claim in the paper is a *difference* between two models that are identical except for the
+gate. If the baseline arm differed in any other way — an extra parameter, a different code path, a
+stray scale — the comparison would be confounded and the measured gains meaningless. So the module
+builds `g_proj` only when `use_gate=True` and, when it is off, runs plain `Y W_o` with no gate
+multiply at all. The baseline is then *literally* standard multi-head attention, and the only moving
+part is the gate.
+
+## The Cost of the Gate
+
+The gate adds exactly one projection `W_g` of shape `(D, D)`, i.e. $D^2$ parameters per attention
+layer (no bias). Relative to the four existing `(D, D)` projections (`W_q, W_k, W_v, W_o`) that is a
+25% increase in the attention sub-layer's projection parameters, and a much smaller fraction of a
+full block once the MLP is counted. For the tiny default here ($D = 128$) that is 16,384 extra
+parameters per layer — negligible, which is part of the paper's point: a large, consistent benefit
+for a tiny, cheap change.
+
+## Paper Context
+
+The paper's change lives in the attention class's forward pass — exactly the `Y ⊙ σ(xW_g)` insert
+wired in here via a single toggle.
+
+## Numerical Example
+
+Take the functional form with `x = [[1,0,-1,2],[0,1,1,0]]`, all projections `I₄`, `W_g = 0` (gate
+`= σ(0) = 0.5` everywhere), `H = 2` (so `d_h = 2`). Token 0 is the first position, so it attends
+only to itself: its merged output is `x[0] = [1,0,-1,2]`, and the 0.5 gate gives `[0.5,0,-0.5,1]`.
+Token 1 attends to tokens 0 and 1 within each head, producing
+`[0.3302, 0.6698 | ...]`-style mixtures that, after the 0.5 gate, give
+`[0.1651, 0.3349, 0.3044, 0.1956]`. Both rows match Step 4 Example 1. (With `W_g = 0` the gate is a
+flat 0.5, which is why every coordinate is exactly halved — a real `W_g` would gate each coordinate
+differently.)
+
+## Pitfalls
+
+- **Not making the gate toggleable.** If `use_gate=False` still allocates or applies a gate, the
+  baseline is not a true baseline and the ablation is confounded.
+- **Transposing heads wrong.** Forgetting `.contiguous()` before `view`, or mismatching the split
+  and merge transposes, scrambles the heads silently — shapes still look right, numbers are wrong.
+- **Gating the wrong tensor.** The gate multiplies the merged attention output `Y` (before `W_o`),
+  not Q/K/V and not the projected output. Gating Q/K/V is G2–G4; gating after `W_o` is G5.
+
+</script>
+<script type="text/markdown" id="md-step4-gated-attention-block-solution">
+# Solution — Gated Attention Block
+
+```python
+import math
+import torch
+import torch.nn as nn
+
+
+class GatedSelfAttention(nn.Module):
+    """y = (gate(x) * SDPA(Q,K,V)) W_o. use_gate=False recovers the baseline."""
+    def __init__(self, dim, num_heads, use_gate=True, bias=False):
+        super().__init__()
+        assert dim % num_heads == 0
+        self.dim, self.num_heads, self.head_dim = dim, num_heads, dim // num_heads
+        self.use_gate = use_gate
+        self.q_proj = nn.Linear(dim, dim, bias=bias)
+        self.k_proj = nn.Linear(dim, dim, bias=bias)
+        self.v_proj = nn.Linear(dim, dim, bias=bias)
+        self.o_proj = nn.Linear(dim, dim, bias=bias)
+        if use_gate:
+            self.g_proj = nn.Linear(dim, dim, bias=bias)
+        self.record_attn = False
+        self.last_probs = None
+
+    def _split_heads(self, t):
+        B, N, D = t.shape
+        return t.view(B, N, self.num_heads, self.head_dim).transpose(1, 2)
+
+    def forward(self, x):
+        B, N, D = x.shape
+        q = self._split_heads(self.q_proj(x))
+        k = self._split_heads(self.k_proj(x))
+        v = self._split_heads(self.v_proj(x))
+        if self.record_attn:
+            self.last_probs = attention_probs(q, k, causal=True).detach()
+        attn = scaled_dot_product_attention(q, k, v, causal=True)
+        attn = attn.transpose(1, 2).contiguous().view(B, N, D)
+        if self.use_gate:
+            attn = apply_head_specific_gate(attn, x, self.g_proj.weight.t())
+        return self.o_proj(attn)
+```
+
+A pure-functional form is used for grading (identical math, explicit weight matrices):
+
+```python
+def gated_attn_fn(x, Wq, Wk, Wv, Wo, Wg, num_heads):
+    B, N, D = x.shape; dh = D // num_heads
+    heads = lambda t: (x @ t).view(B, N, num_heads, dh).transpose(1, 2)
+    a = scaled_dot_product_attention(heads(Wq), heads(Wk), heads(Wv), True)
+    a = a.transpose(1, 2).contiguous().view(B, N, D) * torch.sigmoid(x @ Wg)
+    return a @ Wo
+```
+
+### Line by line (the module)
+
+- **`__init__`** builds four `(D, D)` projections (`q/k/v/o`), all bias-free, and — only when
+  `use_gate=True` — the gate projection `g_proj`. Omitting `g_proj` in the baseline is what makes
+  the two arms differ *only* by the gate. `record_attn`/`last_probs` are hooks used in Step 5.
+- **`_split_heads`** turns `(B, N, D)` into `(B, N, H, d_h)` then transposes to `(B, H, N, d_h)` so
+  each head is an independent attention problem.
+- **forward**: project and split Q, K, V. If recording, stash the attention probabilities
+  (Step 5). Run causal SDPA (Step 1), then **merge** heads with
+  `transpose(1,2).contiguous().view(B, N, D)` — the exact inverse of the split.
+- `self.g_proj.weight.t()` passes the gate weight as the `(D, D)` matrix `W_g`. `nn.Linear` stores
+  its weight as `(out, in)` and computes `x @ weight.t()`; transposing here means
+  `apply_head_specific_gate` multiplies `x @ W_g` consistently with Steps 2–3.
+- The gate (Step 3) is applied to the merged output **before** `o_proj`. When `use_gate=False` the
+  multiply is skipped entirely, so the return is plain `o_proj(attn)` — the exact baseline.
+- No input is mutated: every op allocates, and the result keeps `x`'s dtype.
+
+</script>
+<script type="text/markdown" id="md-step4-gated-attention-block-notes">
+# Notes — Gated Attention Block
+
+**Takeaway.** One sub-layer: project → split heads → causal SDPA → merge → **gate (G1)** → `W_o`. A
+single `use_gate` switch toggles between gated and the exact baseline.
+
+**Equation.**
+$$\text{out} = \big(\operatorname{merge}(\operatorname{SDPA}(Q,K,V)) \odot \sigma(x W_g)\big) W_o$$
+With `use_gate=False`: $\text{out} = \operatorname{merge}(\operatorname{SDPA}(Q,K,V))\, W_o$.
+
+**Shapes.**
+- `x`: `(B, N, D)`; projections `(D, D)`; `d_h = D/H`.
+- split: `(B,N,D)→(B,N,H,d_h)→(B,H,N,d_h)`; merge is the exact inverse (`.contiguous()` before
+  `view`).
+
+**Clean ablation.** Build `g_proj` only when `use_gate=True`; skip the gate multiply when off → the
+baseline is bit-for-bit standard attention. The gate is the only difference.
+
+**Cost.** One extra `(D,D)` projection = `D²` params/layer, no bias (≈16k at `D=128`).
+
+**Top 3 pitfalls.**
+1. A non-toggleable gate (confounds the ablation).
+2. Wrong head transpose / missing `.contiguous()` (scrambles heads silently).
+3. Gating Q/K/V (G2–G4) or after `W_o` (G5) instead of the merged output (G1).
+
+</script>
+<script type="text/markdown" id="md-step5-attention-sink-metric-problem">
+# The Attention-Sink Metric
+
+**Step 5 of 6 · Difficulty: Medium**
+
+Implement the **attention-sink measurement**. First, `attention_probs(q, k, causal=True)` returns
+the causal attention probability matrix of shape `(B, H, N, N)` from `q, k` of shape
+`(B, H, N, d_h)`. Then `sink_score(probs)` returns a scalar: the **mean attention mass placed on
+key position 0** across every query, head, and batch element. Return PyTorch tensors in the dtype of
+`q`; do not modify the input tensors.
+
+## Equation
+
+$$
+A = \operatorname{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_h}} + M\right), \qquad
+\text{sink}(A) = \operatorname{mean}\big(A[\dots, 0]\big)
+$$
+
+$A[\dots, 0]$ selects the **key-0 column** for every (batch, head, query); its mean is the sink
+score. Here `q, k` are `(B, H, N, d_h)`; `probs` is `(B, H, N, N)` with each query row summing to 1.
+
+## Visualization
+
+A single column highlighted in the `N × N` attention grid — the leftmost (key 0) column — with its
+average height, across all rows/heads/batches, reported as one number. A tall column is a strong
+sink.
+
+## Examples
+
+**Example 1 (probabilities).** `q = k = [[1,0],[0,1],[1,1]]` (one batch, one head), causal:
+
+```
+[[[[1.0, 0.0, 0.0],
+   [0.33023845067334306, 0.6697615493266569, 0.0],
+   [0.24825507825772308, 0.24825507825772308, 0.5034898434845538]]]]
+```
+
+**Example 2 (sink score).** The key-0 column of the matrix above is
+`[1.0, 0.33023845, 0.24825508]`; its mean is:
+
+```
+0.5261645096436888
+```
+
+Explanation: $(1.0 + 0.3302 + 0.2483)/3 = 0.5262$. Token 0 is forced to attend entirely to itself,
+and later tokens still send substantial mass to key 0 — a sink.
+
+## Hints
+
+- **Hint 1.** `attention_probs` is Step 1 without the final `@ v`: compute scaled, masked scores and
+  return `softmax(scores, dim=-1)`.
+- **Hint 2.** The sink is on the **key** axis, which is the **last** axis of `probs`. Select it with
+  `probs[..., 0]`.
+- **Hint 3.** `sink_score` averages over everything that remains — batch, head, and query — so just
+  take `.mean()` of `probs[..., 0]`.
+
+## Requirements
+
+- Use PyTorch.
+- `attention_probs` returns `(B, H, N, N)` in the dtype of `q`, rows summing to 1, causal mask
+  applied.
+- `sink_score` returns the scalar mean of the key-0 column.
+- Do not modify the input tensors.
+
+## Constraints
+
+- `q, k` are tensors with shape `(B, H, N, d_h)` and dtype float32 or float64; `probs` is
+  `(B, H, N, N)`.
+- Public cases and custom Run inputs are float64.
+
+</script>
+<script type="text/markdown" id="md-step5-attention-sink-metric-theory">
+# Theory — The Attention-Sink Metric
+
+To *show* that Gated Attention removes the attention sink, you first need to *measure* the sink.
+This step builds a one-number probe: the mean attention mass that lands on key position 0. It is the
+instrument behind Step 6's hero figure.
+
+## What It Is — the Attention Sink
+
+In trained causal language models, a large share of attention across layers piles onto the **first
+token**, regardless of its content. The first token becomes a *sink*: a convenient "parking spot"
+for attention mass that a token does not actually want to spend. It is a widely observed artifact
+(the basis of "attention sink" / "StreamingLLM" findings) and it travels with **massive
+activations** — a few residual-stream coordinates growing to huge magnitudes.
+
+## Key Equations and Shapes
+
+`attention_probs` is Step 1 stopped one step early — it returns the weights, not the output:
+
+1. $S = QK^{\top}/\sqrt{d_h}$, mask the strict upper triangle to $-\infty$.
+2. $A = \operatorname{softmax}(S)$ over the key axis → `(B, H, N, N)`, each query row summing to 1.
+
+The sink score reads one column of $A$:
+
+$$
+\text{sink}(A) = \operatorname{mean}_{b,h,i}\ A_{b,h,i,0}
+$$
+
+— the key-0 column (`probs[..., 0]`, shape `(B, H, N)`), averaged over batch, head, and query.
+
+## Why Causal LMs Form a Sink
+
+Softmax is a *forced* probability distribution: every query's weights must sum to 1, even a query
+that would prefer to attend to nothing. The model cannot output "attend to no one." So it learns a
+release valve — route the unwanted mass to a fixed, harmless position. Token 0 is ideal: it is
+visible to *every* query under the causal mask (it is in everyone's past), and it is the same
+target for all of them, so the network can carve out a dedicated no-op there. Early tokens like
+token 0 are also themselves forced to attend almost entirely to position 0 (token 0 can only see
+itself), which inflates the column further.
+
+## Why It Correlates With Massive Activations
+
+Parking large, constant attention mass on token 0 pumps a large, roughly constant vector into the
+residual stream at those positions every layer. To keep that fixed contribution from corrupting
+real computation, the network pushes it into a few dedicated coordinates and lets them grow very
+large — the "massive activations." Sink and massive activations are two views of the same no-op
+mechanism, which is why suppressing one suppresses the other.
+
+## How Gating Removes It
+
+The G1 gate (Step 3) gives the model the escape hatch softmax denies it. A token that wants to
+attend to nothing no longer has to route mass to token 0 — it can **close the output gate** and zero
+out its own attention contribution directly. With that option available, the learned incentive to
+build a token-0 sink disappears: the sink score falls (especially in deeper layers), and the massive
+activations fall with it. That is exactly the gap Step 6 plots between the baseline and gated arms.
+
+## Paper Context
+
+The paper reports that head-specific gating reduces the sink and that elementwise gating increases
+sparsity/selectivity further — a direct, measurable consequence of the design.
+
+## Numerical Example
+
+`q = k = [[1,0],[0,1],[1,1]]`, causal. The probability matrix is
+
+```
+[[1.0,     0.0,     0.0    ],
+ [0.33024, 0.66976, 0.0    ],
+ [0.24826, 0.24826, 0.50349]]
+```
+
+The key-0 column is `[1.0, 0.33024, 0.24826]`; its mean is
+$(1.0 + 0.33024 + 0.24826)/3 = 0.52616$, matching Step 5 Example 2. Even in this tiny untrained
+example, key 0 carries the most mass — the structural pull a trained model amplifies into a sink.
+
+## Pitfalls
+
+- **Measuring the query axis instead of the key axis.** The sink is a *key* position; it is the last
+  axis of `probs`. Use `probs[..., 0]` (key 0), not `probs[:, :, 0, :]` (query 0).
+- **Mishandling masked entries.** Masked future positions are $-\infty$ before softmax and exactly 0
+  after; they are already excluded from the key-0 column, which is a *past* position for every
+  query, so no special casing is needed — but don't add $0$s from the query axis by averaging the
+  wrong slice.
+- **Averaging over the wrong dims.** The score averages over batch, head, and query (everything left
+  after selecting key 0). A plain `.mean()` of `probs[..., 0]` is correct; summing instead of
+  meaning, or averaging before selecting the column, gives the wrong number.
+
+</script>
+<script type="text/markdown" id="md-step5-attention-sink-metric-solution">
+# Solution — The Attention-Sink Metric
+
+```python
+import math
+import torch
+
+
+def attention_probs(q, k, causal=True):
+    d_h = q.shape[-1]
+    scores = (q @ k.transpose(-2, -1)) / math.sqrt(d_h)
+    if causal:
+        n = scores.shape[-1]
+        mask = torch.triu(torch.ones(n, n, dtype=torch.bool, device=q.device), diagonal=1)
+        scores = scores.masked_fill(mask, float("-inf"))
+    return torch.softmax(scores, dim=-1)
+
+
+def sink_score(probs):
+    """probs:(B,H,N,N) -> scalar: mean attention mass on key position 0."""
+    return probs[..., 0].mean()
+```
+
+### Line by line
+
+- `attention_probs` is Step 1 with the final `@ v` removed. It computes scaled scores
+  `q @ k.transpose(-2, -1) / sqrt(d_h)`, masks the strict upper triangle with `float("-inf")`, and
+  returns `softmax(scores, dim=-1)` — the `(B, H, N, N)` weight matrix whose rows each sum to 1.
+  Keeping this as a separate function (rather than reading weights out of SDPA) is deliberate: it is
+  the *manual* attention path, so the probabilities are actually available to inspect.
+- `probs[..., 0]` selects the **key-0 column** for every batch, head, and query — shape
+  `(B, H, N)`. The `...` keeps all leading axes; the trailing `0` indexes the last (key) axis. This
+  is the mass each query sent to token 0.
+- `.mean()` averages that over everything left — batch, head, and query — producing a single scalar.
+  A high value means attention is concentrating on token 0: a strong sink.
+
+The metric is intentionally one number per layer, so Step 6 can plot sink-vs-layer for the baseline
+and gated models and read the difference at a glance. Inputs are only read, and tensors keep `q`'s
+dtype.
+
+</script>
+<script type="text/markdown" id="md-step5-attention-sink-metric-notes">
+# Notes — The Attention-Sink Metric
+
+**Takeaway.** The attention sink is attention mass piling onto **token 0** as a no-op parking spot.
+Measure it as the mean of the key-0 column of the attention weights.
+
+**Equation.**
+$$A = \operatorname{softmax}\!\left(\tfrac{QK^{\top}}{\sqrt{d_h}} + M\right), \quad
+\text{sink}(A) = \operatorname{mean}(A[\dots, 0])$$
+
+**Shapes.**
+- `q, k`: `(B, H, N, d_h)` → `probs`: `(B, H, N, N)`.
+- sink: select key-0 column `probs[..., 0]` → `(B, H, N)`, then `.mean()` → scalar.
+
+**Why the sink exists.** Softmax forces each query's weights to sum to 1, so a token with nothing to
+attend to dumps mass on token 0 (visible to all queries). This correlates with **massive
+activations**.
+
+**How gating kills it.** With G1, a token can *close the gate* instead of parking attention on token
+0 → sink falls (deep layers most), activations fall too.
+
+**Top 3 pitfalls.**
+1. Measuring the query axis instead of the key axis (`probs[..., 0]`, not `probs[:,:,0,:]`).
+2. Mishandling masked entries (they're already 0 after softmax).
+3. Averaging over the wrong dims — `.mean()` of the key-0 column only.
+
+</script>
+<script type="text/markdown" id="md-step6-complete-gated-attention-problem">
+# Complete Gated Attention + Demo
+
+**Step 6 of 6 · Difficulty: Hard**
+
+Assemble the full **`GatedGPT`** language model and run the ablation. Build a pre-LN Transformer:
+token + position embeddings, a stack of `n_layer` blocks (each = gated self-attention + MLP with
+residual connections), a final LayerNorm, and a weight-tied linear head. A forward pass maps token
+ids `(B, T)` to logits `(B, T, vocab_size)` (and a cross-entropy loss when targets are given). The
+single `use_gate` flag on `GPTConfig` toggles the **entire model** between the baseline and gated
+arms. Then train both arms with the same seed and data and measure the attention sink and massive
+activations per layer.
+
+## Equation
+
+For each pre-LN block:
+
+$$
+x \leftarrow x + \operatorname{GatedAttn}(\operatorname{LN}_1(x)), \qquad
+x \leftarrow x + \operatorname{MLP}(\operatorname{LN}_2(x))
+$$
+
+and the head logits are $\text{logits} = \operatorname{LN}_f(x)\, W_{\text{emb}}^{\top}$ (weight
+tying: the LM head reuses the token-embedding matrix).
+
+Here `n_layer` is the number of blocks, `n_embd = D`, `n_head = H`, `block_size` the max context,
+`vocab_size` the number of tokens.
+
+## Visualization
+
+A vertical stack: `ids → tok_emb + pos_emb → [LN → GatedAttn → +] [LN → MLP → +] × n_layer →
+LN_f → tied head → logits`, with `use_gate` highlighting the gate branch inside every attention
+sub-layer.
+
+## Examples
+
+**Example 1 (parameter count).** At the tiny default (`n_layer=4, n_head=4, n_embd=128, block=64,
+vocab=65`), the gated model has exactly `n_layer × D²` more parameters than the baseline — one extra
+`(D, D)` gate projection per layer (`4 × 128 × 128 = 65,536` extra params). The gate is cheap.
+
+**Example 2 (toggle = clean ablation).** `GatedGPT(GPTConfig(use_gate=False))` and
+`GatedGPT(GPTConfig(use_gate=True))` are identical except for the per-layer gate, so any measured
+difference in loss, sink, or activations is attributable to the gate alone.
+
+## Hints
+
+- **Hint 1.** Use a **pre-LN** block: LayerNorm *before* each sub-layer, residual add *after*. This
+  is what keeps a deep stack stable to train.
+- **Hint 2.** Tie weights: set `self.head.weight = self.tok_emb.weight` so the input and output
+  embeddings share one matrix.
+- **Hint 3.** Thread `use_gate` from `GPTConfig` all the way into each `GatedSelfAttention`; it is
+  the only knob that distinguishes the two experimental arms.
+
+## Requirements
+
+- Use PyTorch.
+- `forward(idx, targets=None)` returns `(logits, loss)`; `loss` is cross-entropy when `targets` is
+  given, else `None`.
+- `use_gate` toggles the whole model between baseline and gated with no other difference.
+- Provide a `demo.py` that trains both arms with the same seed/data and writes three figures.
+- Do not modify input tensors.
+
+## Constraints
+
+- `idx` is a `long` tensor of shape `(B, T)` with `T ≤ block_size`.
+- Runs on CPU in a few minutes at the default tiny scale; uses CUDA automatically if present.
+
+</script>
+<script type="text/markdown" id="md-step6-complete-gated-attention-theory">
+# Theory — Complete Gated Attention + Demo
+
+Everything so far was a component. This step wires them into a working GPT-style language model and
+uses it to run the paper's central experiment in miniature: train an identical pair of models that
+differ only by the gate, and watch the attention sink and massive activations diverge.
+
+## What It Is
+
+`GatedGPT` is a standard decoder-only Transformer with one substitution — its attention sub-layer is
+the `GatedSelfAttention` from Step 4. Token ids become embeddings, a stack of blocks refines them,
+and a weight-tied head turns the final representation into next-token logits. The `use_gate` flag on
+`GPTConfig` flows into every block, so one boolean defines the whole ablation.
+
+## Pre-LN Block Structure
+
+Each block is:
+
+$$
+x \leftarrow x + \operatorname{Attn}(\operatorname{LN}_1(x)), \qquad
+x \leftarrow x + \operatorname{MLP}(\operatorname{LN}_2(x)).
+$$
+
+This is **pre-LN**: normalize *before* each sub-layer, then add the sub-layer's output back to the
+residual stream. Pre-LN keeps a clean identity path from input to output, so gradients flow to early
+layers without exploding or vanishing — it is why deep Transformers train stably without careful
+warmup. (Post-LN, which normalizes after the add, is harder to train deep.) The MLP is a standard
+two-layer GELU network with hidden size `mlp_ratio × D`.
+
+## Weight Tying
+
+`self.head.weight = self.tok_emb.weight` makes the output projection reuse the input embedding
+matrix. This saves `vocab_size × D` parameters, couples "how a token is represented" with "how it is
+predicted," and is a standard, well-tested trick (Press & Wolf) that usually improves small LMs.
+Because the head and embedding are the *same* tensor, a gradient from the loss updates both roles at
+once.
+
+## How the Single `use_gate` Switch Defines a Clean Ablation
+
+The scientific value of the whole repository rests on this: the baseline and gated models share
+*every* other design choice — same initialization scheme, same optimizer, same seed, same data
+order, same shapes. Only the per-layer gate differs. So when `demo.py` trains the two arms with
+`torch.manual_seed(0)` for *both* and the same `Generator` for batches, any gap in the curves is
+caused by the gate and nothing else. Confound the arms — different seeds, different data, an extra
+trick in one — and the experiment says nothing.
+
+## What the Three Figures Prove — and What They Do Not
+
+`demo.py` produces three plots:
+
+1. **Validation loss vs iteration.** Hypothesis: gated matches or slightly beats baseline at equal
+   compute. *Proves:* the gate does not hurt and the extra capacity is usable. *Does not prove:* the
+   paper's ≈0.2-perplexity headline, which needs far more scale.
+2. **Attention sink vs layer** (the hero). Hypothesis: the baseline's sink rises in deeper layers
+   while the gated model stays lower. *Proves:* the mechanism — gating gives tokens an alternative
+   to parking mass on token 0. *Does not prove:* a specific numeric reduction at production scale.
+3. **Max activation vs layer.** Hypothesis: the gated model's peak residual activation is lower.
+   *Proves:* the massive-activation side of the same mechanism is suppressed.
+
+### The scale caveat (state it honestly)
+
+The paper measured its gains on **1.7B–15B-parameter** models over **3.5 trillion tokens**. This
+demo runs ~hundreds of thousands of parameters on ~1–5M characters for a few hundred iterations. At
+that scale you are validating the **qualitative mechanism** (sink removal, suppressed activations,
+equal-or-better loss), not reproducing benchmark numbers. Treat the "expected story" as a set of
+hypotheses and report what the figures actually show — including runs where a curve is noisy or the
+gap is small. Honest negative or weak results at tiny scale are expected and fine.
+
+## Paper Context
+
+The paper's core experiment is exactly this controlled pair — baseline vs a single gate insertion —
+scaled up; the demo is its honest, runnable miniature.
+
+## Numerical Example
+
+At the default config the baseline has `P` parameters and the gated model has `P + n_layer·D²` —
+here `+4·128² = +65,536`, a tiny fraction of the total. A forward pass on `idx : (2, 16)` returns
+`logits : (2, 16, 65)` and, with targets, a finite scalar cross-entropy loss. The `test_steps.py`
+suite checks that the step-6 model reproduces the package model bit-for-bit under the same seed and
+that the gate adds *exactly* `n_layer·D²` parameters.
+
+## Pitfalls
+
+- **Different seeds or data between the arms.** The single most important control. Seed both models
+  and share the batch generator, or the comparison is meaningless.
+- **Training too short to separate the curves.** A few hundred iterations at tiny scale can leave
+  the arms within noise. Use `--iters 1000` for a cleaner gap, and do not over-claim from a single
+  noisy run.
+- **Reading the sink from a fused/flash attention path.** Flash attention never materializes the
+  probability matrix, so there is nothing to measure. The demo uses the manual `attention_probs`
+  path (Step 5) precisely so the sink is observable.
+
+</script>
+<script type="text/markdown" id="md-step6-complete-gated-attention-solution">
+# Solution — Complete Gated Attention + Demo
+
+```python
+from dataclasses import dataclass
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from gated_attention.attention import GatedSelfAttention
+
+
+@dataclass
+class GPTConfig:
+    vocab_size: int = 65
+    block_size: int = 64
+    n_layer: int = 4
+    n_head: int = 4
+    n_embd: int = 128
+    mlp_ratio: int = 4
+    dropout: float = 0.0
+    use_gate: bool = False
+
+
+class MLP(nn.Module):
+    def __init__(self, cfg):
+        super().__init__()
+        hidden = cfg.mlp_ratio * cfg.n_embd
+        self.fc = nn.Linear(cfg.n_embd, hidden, bias=False)
+        self.proj = nn.Linear(hidden, cfg.n_embd, bias=False)
+        self.drop = nn.Dropout(cfg.dropout)
+    def forward(self, x):
+        return self.drop(self.proj(F.gelu(self.fc(x))))
+
+
+class Block(nn.Module):
+    def __init__(self, cfg):
+        super().__init__()
+        self.ln1 = nn.LayerNorm(cfg.n_embd)
+        self.attn = GatedSelfAttention(cfg.n_embd, cfg.n_head, use_gate=cfg.use_gate)
+        self.ln2 = nn.LayerNorm(cfg.n_embd)
+        self.mlp = MLP(cfg)
+    def forward(self, x):
+        x = x + self.attn(self.ln1(x))
+        x = x + self.mlp(self.ln2(x))
+        return x
+
+
+class GatedGPT(nn.Module):
+    def __init__(self, cfg: GPTConfig):
+        super().__init__()
+        self.cfg = cfg
+        self.tok_emb = nn.Embedding(cfg.vocab_size, cfg.n_embd)
+        self.pos_emb = nn.Embedding(cfg.block_size, cfg.n_embd)
+        self.drop = nn.Dropout(cfg.dropout)
+        self.blocks = nn.ModuleList([Block(cfg) for _ in range(cfg.n_layer)])
+        self.ln_f = nn.LayerNorm(cfg.n_embd)
+        self.head = nn.Linear(cfg.n_embd, cfg.vocab_size, bias=False)
+        self.head.weight = self.tok_emb.weight          # weight tying
+        self.apply(self._init)
+    def _init(self, m):
+        if isinstance(m, nn.Linear):
+            nn.init.normal_(m.weight, 0.0, 0.02)
+            if m.bias is not None: nn.init.zeros_(m.bias)
+        elif isinstance(m, nn.Embedding):
+            nn.init.normal_(m.weight, 0.0, 0.02)
+    def forward(self, idx, targets=None):
+        B, T = idx.shape
+        pos = torch.arange(T, device=idx.device)
+        x = self.drop(self.tok_emb(idx) + self.pos_emb(pos)[None, :, :])
+        for blk in self.blocks: x = blk(x)
+        x = self.ln_f(x)
+        logits = self.head(x)
+        loss = None
+        if targets is not None:
+            loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1))
+        return logits, loss
+    @torch.no_grad()
+    def set_record_attn(self, flag):
+        for blk in self.blocks: blk.attn.record_attn = flag
+    def num_params(self):
+        return sum(p.numel() for p in self.parameters())
+```
+
+### How it fits together
+
+- **`GPTConfig`** carries every hyperparameter, including `use_gate`. Flipping that one field
+  rebuilds the whole model as the baseline or the gated arm — the entire ablation in one boolean.
+- **`MLP`** is the standard position-wise network: `D → mlp_ratio·D → D` with GELU. It does the
+  per-token "thinking" between attention's token-mixing steps.
+- **`Block`** is **pre-LN**: `x + Attn(LN₁(x))` then `x + MLP(LN₂(x))`. The residual adds keep an
+  identity path through the whole stack. The attention is `GatedSelfAttention` from Step 4, so the
+  gate lives inside every block.
+- **`GatedGPT`** assembles embeddings, the block stack, a final norm, and a **weight-tied** head
+  (`self.head.weight = self.tok_emb.weight`). `_init` applies small-normal init to every linear and
+  embedding. `forward` returns logits and (with targets) a cross-entropy loss.
+- **`set_record_attn`** flips the Step-5 recording flag in every block so `demo.py` can read each
+  layer's attention probabilities and compute the sink. `num_params` is used to verify the gate adds
+  exactly `n_layer · D²` parameters.
+
+The companion **`demo.py`** (repository root) trains `use_gate=False` then `use_gate=True` with the
+same seed and data, measures per-layer sink (via `sink_score`) and per-layer max activation (via
+forward hooks), and writes `figures/loss_curves.png`, `figures/attention_sink.png`, and
+`figures/activations.png`.
+
+</script>
+<script type="text/markdown" id="md-step6-complete-gated-attention-notes">
+# Notes — Complete Gated Attention + Demo
+
+**Takeaway.** `GatedGPT` is a pre-LN decoder Transformer whose attention is `GatedSelfAttention`. A
+single `use_gate` flag defines the whole baseline-vs-gated ablation.
+
+**Equation (per block).**
+$$x \leftarrow x + \operatorname{Attn}(\operatorname{LN}_1(x)); \quad
+x \leftarrow x + \operatorname{MLP}(\operatorname{LN}_2(x))$$
+Head: $\text{logits} = \operatorname{LN}_f(x)\,W_{\text{emb}}^{\top}$ (weight tying).
+
+**Shapes.** `idx:(B,T)` → `logits:(B,T,vocab)`; loss is scalar cross-entropy with targets.
+
+**Clean ablation.** Seed **both** arms identically and share the batch generator; the gate is the
+only difference. Gate cost = `n_layer · D²` params (e.g. `4·128² = 65,536`).
+
+**Three figures.** (1) val loss — gated ≈ or < baseline; (2) **attention sink vs layer** (hero) —
+baseline rises deep, gated stays low; (3) max activation vs layer — gated lower.
+
+**Scale caveat.** Paper: 1.7B–15B params, 3.5T tokens. Here: tiny. Validate the **mechanism**, not
+the benchmark numbers. Report what the run actually shows.
+
+**Top 3 pitfalls.**
+1. Different seeds/data between arms (confounds everything).
+2. Training too short to separate noisy curves (try `--iters 1000`).
+3. Reading the sink from flash attention (no probs materialized) instead of the manual path.
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+const STEPS = [{"n": 1, "slug": "step1-scaled-dot-product-attention", "title": "Scaled Dot-Product Attention", "diff": "Easy"}, {"n": 2, "slug": "step2-sigmoid-gate", "title": "The Sigmoid Gate", "diff": "Easy"}, {"n": 3, "slug": "step3-head-specific-gate", "title": "Head-Specific Gate on the SDPA Output (G1)", "diff": "Medium"}, {"n": 4, "slug": "step4-gated-attention-block", "title": "Gated Attention Block", "diff": "Medium"}, {"n": 5, "slug": "step5-attention-sink-metric", "title": "The Attention-Sink Metric", "diff": "Medium"}, {"n": 6, "slug": "step6-complete-gated-attention", "title": "Complete Gated Attention + Demo", "diff": "Hard"}];
+let cur = STEPS[0].slug, curTab = "problem";
+let usedFallback = false;
+
+function raw(slug, tab){
+  const el = document.getElementById(`md-${slug}-${tab}`);
+  return el ? el.textContent : "";
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+// Minimal offline markdown fallback used when the CDN libraries are unreachable.
+function fallbackMarkdown(md){
+  const codes = [];
+  md = md.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    codes.push(code); return `@@CODE${codes.length - 1}@@`;
+  });
+  const inline = (t) => escapeHtml(t)
+    .replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  let html = "", inList = false, para = [];
+  const flushPara = () => { if (para.length){ html += "<p>" + inline(para.join(" ")) + "</p>"; para = []; } };
+  const closeList = () => { if (inList){ html += "</ul>"; inList = false; } };
+  for (const line of md.split(/\n/)){
+    if (/^@@CODE\d+@@$/.test(line.trim())){ flushPara(); closeList(); html += line.trim(); continue; }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h){ flushPara(); closeList(); const n = h[1].length; html += `<h${n}>${inline(h[2])}</h${n}>`; continue; }
+    if (/^\s*[-*]\s+/.test(line)){ flushPara(); if(!inList){ html += "<ul>"; inList = true; } html += "<li>" + inline(line.replace(/^\s*[-*]\s+/, "")) + "</li>"; continue; }
+    if (/^>\s?/.test(line)){ flushPara(); closeList(); html += "<blockquote>" + inline(line.replace(/^>\s?/, "")) + "</blockquote>"; continue; }
+    if (line.trim() === ""){ flushPara(); closeList(); continue; }
+    para.push(line.trim());
+  }
+  flushPara(); closeList();
+  return html.replace(/@@CODE(\d+)@@/g, (_, i) => `<pre><code>${escapeHtml(codes[+i])}</code></pre>`);
+}
+
+// Protect math from markdown, render body (marked if present, else fallback),
+// then restore math with KaTeX if present (else show the readable TeX source).
+function renderMarkdown(md){
+  const math = [];
+  const stash = (tex, display) => { const token = `@@MATH${math.length}@@`; math.push({tex, display}); return token; };
+  md = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => stash(t, true));
+  md = md.replace(/\$([^\$\n]+?)\$/g, (_, t) => stash(t, false));
+
+  let out;
+  if (typeof marked !== "undefined"){
+    if (typeof hljs !== "undefined"){
+      marked.setOptions({ highlight: (code, lang) => {
+        try{
+          if (lang && hljs.getLanguage(lang)) return hljs.highlight(code, {language: lang}).value;
+          return hljs.highlightAuto(code).value;
+        }catch(e){ return code; }
+      }});
+    }
+    out = marked.parse(md);
+  } else {
+    usedFallback = true;
+    out = fallbackMarkdown(md);
+  }
+
+  out = out.replace(/@@MATH(\d+)@@/g, (_, i) => {
+    const m = math[+i];
+    if (typeof katex !== "undefined"){
+      try{ return katex.renderToString(m.tex, {displayMode: m.display, throwOnError: false}); }catch(e){}
+    }
+    const cls = m.display ? "tex-src tex-block" : "tex-src";
+    return `<code class="${cls}">${escapeHtml(m.tex)}</code>`;
+  });
+  return out;
+}
+
+function renderRail(){
+  const rail = document.getElementById("rail");
+  rail.innerHTML = "";
+  for (const s of STEPS){
+    const div = document.createElement("div");
+    div.className = "step-item" + (s.slug===cur ? " active" : "");
+    div.innerHTML = `<span class="step-num">${String(s.n).padStart(2,"0")}</span>`
+      + `<span class="step-title">${s.title}</span>`
+      + `<span class="diff ${s.diff}">${s.diff}</span>`;
+    div.onclick = () => { cur = s.slug; renderAll(); };
+    rail.appendChild(div);
+  }
+}
+
+function renderAll(){
+  renderRail();
+  const s = STEPS.find(x => x.slug === cur);
+  document.getElementById("crumb").textContent =
+    `Step ${s.n} of ${STEPS.length} · ${s.title} · ${s.diff}`;
+  document.querySelectorAll(".tab").forEach(t =>
+    t.classList.toggle("active", t.dataset.tab === curTab));
+  document.getElementById("content").innerHTML = renderMarkdown(raw(cur, curTab));
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => { curTab = t.dataset.tab; renderAll(); };
+});
+
+renderAll();
+// If the CDN libraries finish loading after the first paint, re-render once.
+window.addEventListener("load", () => {
+  if (usedFallback && typeof marked !== "undefined") renderAll();
+});
+</script>
+</body>
+</html>
