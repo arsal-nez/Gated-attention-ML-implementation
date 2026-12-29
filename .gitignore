@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+.ipynb_checkpoints/
+
+# Never publish the build spec or any agent instructions
+CLAUDE.md
+GATED_ATTENTION_BUILD_SPEC.md
+*_BUILD_SPEC.md
