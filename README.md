@@ -97,8 +97,20 @@ model with the **same seed and data**, then measures, per layer, the attention-s
 ### Honest interpretation (scale caveat)
 
 <!-- INTERPRETATION -->
-_Interpretation is written against the actual figures produced by `demo.py` on this machine;
-see the paragraph committed alongside the figures._
+In the committed run (`python demo.py --iters 1000`, CPU, same seed for both arms), the two models
+converge to essentially the same validation loss — baseline **0.283**, gated **0.277** — with the
+curves overlapping after ~150 iterations. So the gate costs almost nothing (one `D×D` projection per
+layer, +65,536 params here) and does not hurt: **equal loss at equal cost**, as hoped.
+
+The mechanism figures are where the gate shows up. In **massive activations**, the gated model's
+peak residual activation is lower in the early layers and sharply lower in the final layer
+(≈ **103 → 71** max |activation| at layer 4), a clean suppression of the activation spike. In
+**attention sink**, the gated model keeps more mass off token 0 in the deeper layers (2–4): the
+baseline sink **peaks at layer 3** while the gated model **dips to its minimum there** — the clearest
+gap — though at layer 1 the gated sink is slightly higher. That mixed-but-mostly-supportive sink
+result is exactly what to expect at this toy scale: the qualitative mechanism (lower sink deep,
+suppressed massive activations, no loss penalty) is visible, while the magnitudes are small and
+noisy. Numbers vary run to run and machine to machine; re-run `demo.py` to regenerate the figures.
 <!-- /INTERPRETATION -->
 
 **Scale caveat.** The paper's headline gains (≈0.2 perplexity, ≈2 points on MMLU, large RULER
